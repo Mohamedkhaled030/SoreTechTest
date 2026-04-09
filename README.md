@@ -1,38 +1,51 @@
-# 🛡️ IP Blocker API
+# 🛡️ SoreTech IP Blocker API
 
-## 📌 Overview
-This project is a .NET Core Web API designed to manage blocked countries, temporarily restrict access, and validate IP addresses using third-party geolocation services. Built specifically for high performance, it strictly relies on **in-memory data storage** without any external database dependencies.
+![.NET Core](https://img.shields.io/badge/.NET_Core-Robust-5C2D91?style=for-the-badge&logo=.net)
+![C#](https://img.shields.io/badge/Language-C%23-239120?style=for-the-badge&logo=c-sharp)
+![Architecture](https://img.shields.io/badge/Architecture-In--Memory-orange?style=for-the-badge)
+![Swagger](/ScreenShoot/swagger.png)
 
-## 🏗️ Architecture & How It Works
-Based on the assignment requirements, the following technical decisions were made to ensure stability, thread safety, and clean architecture:
+> A high-performance, thread-safe RESTful API designed to manage blocked countries, temporarily restrict access, and validate IPs using third-party geolocation services without relying on an external database.
 
-1. **Thread-Safe In-Memory Storage:**
-   Since web APIs handle multiple concurrent requests, using standard lists or dictionaries would cause data corruption. This project utilizes `ConcurrentDictionary` and `ConcurrentBag` to ensure 100% thread-safe read/write operations when adding or removing blocked countries and logging attempts.
+---
 
-2. **External API Integration (ipapi.co):**
-   The API integrates with `ipapi.co` using `HttpClient` to resolve incoming IPs to their respective country codes. The `IpLookupService` implements a custom `User-Agent` header to prevent the external API from blocking requests, ensuring reliable data fetching.
+## 🎯 Executive Summary
+This project was developed as a technical assessment for the **Backend .NET Developer** position at Sortech. It strictly adheres to the requirements of using **in-memory data structures** while ensuring data integrity, rapid lookups, and clean architecture.
 
-3. **Temporal Blocking via Background Service:**
-   To handle temporary blocks (e.g., blocking a country for 2 hours), the system uses an `IHostedService` (BackgroundService). This "sweeper" runs continuously in the background, checking the memory every 5 minutes and automatically removing expired blocks without interrupting the main application thread.
+## 🧠 Architectural Decisions & Highlights
 
-4. **Graceful IP Capture:**
-   For local development and testing, if the caller's IP is `127.0.0.1` (localhost), the system uses a fallback IP to successfully demonstrate the geolocation features.
+* **Thread-Safety First:** Utilized `ConcurrentDictionary` and `ConcurrentBag` to prevent data corruption and race conditions during simultaneous API requests.
+* **Background Sweeper:** Implemented an `IHostedService` (BackgroundService) to act as a silent worker. It periodically sweeps the memory to remove expired temporal blocks automatically.
+* **Resilient External Calls:** Integrated with `ipapi.co` using `HttpClient` equipped with custom `User-Agent` headers to bypass bot-protections and handle external API failures gracefully.
+* **Localhost Fallback:** Added smart IP capturing logic to detect `127.0.0.1` and fall back to a real IP, ensuring seamless testing in local development environments.
 
-## ✨ Key Features
-- **Permanent Block:** Add or remove country codes from the block list.
-- **Temporal Block:** Restrict a country for a specific duration (1-1440 mins) with auto-expiration.
-- **IP Lookup & Verification:** Fetch caller country details and verify access rights.
-- **Audit Logging:** Automatically logs failed access attempts with IP, Timestamp, and User-Agent.
-- **Pagination & Search:** Fetch blocked countries and logs using paginated and searchable endpoints.
+---
 
-## 🚀 Technologies Used
-- **Framework:** .NET Core Web API (C#)
-- **Data Storage:** `System.Collections.Concurrent` (In-Memory)
-- **External Services:** HttpClient, [ipapi.co](https://ipapi.co)
-- **Documentation:** Swagger / OpenAPI
+## 🔌 API Endpoints Reference
 
-## 🛠️ Setup & Run Instructions
+| HTTP Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| **POST** | `/api/Countries/block` | Permanently blocks a specific country code. |
+| **DELETE** | `/api/Countries/block/{code}` | Unblocks a previously blocked country. |
+| **POST** | `/api/Countries/temporal-block` | Blocks a country for a specific duration (1-1440 mins). |
+| **GET** | `/api/Countries/blocked` | Retrieves a paginated and searchable list of blocked countries. |
+| **GET** | `/api/ip/lookup` | Resolves an IP address to its corresponding ISO country code. |
+| **GET** | `/api/ip/check-block` | Verifies if the caller's IP is blocked and logs the attempt. |
+| **GET** | `/api/logs/blocked-attempts` | Retrieves a paginated history of access verification logs. |
 
-1. **Clone the repository:**
-   ```bash
-   git clone <your-github-repo-link-here>
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+* .NET SDK (Compatible with the project version)
+* Visual Studio or VS Code
+
+### Run Instructions
+1. Clone the repository to your local machine.
+2. Open a terminal in the root directory of the project.
+3. Run the following commands:
+```bash
+dotnet restore
+dotnet build
+dotnet run

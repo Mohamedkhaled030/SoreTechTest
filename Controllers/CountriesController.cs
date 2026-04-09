@@ -1,10 +1,10 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
-using SoretechTest.Services.Abstruct;
-using SoretechTest.Services.IpBlockerApi.Services;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace IpBlockerApi.Controllers
 {
+    /// <summary>
+    /// API Controller responsible for managing blocked countries.
+    /// </summary>
     [Route("api/[controller]")]
     [ApiController]
     public class CountriesController : ControllerBase
@@ -16,6 +16,9 @@ namespace IpBlockerApi.Controllers
             _blockService = blockService;
         }
 
+        /// <summary>
+        /// Adds a country to the permanent block list.
+        /// </summary>
         [HttpPost("block")]
         public IActionResult BlockCountry([FromBody] string countryCode)
         {
@@ -27,6 +30,9 @@ namespace IpBlockerApi.Controllers
             return Ok(new { Message = $"{countryCode} has been blocked." });
         }
 
+        /// <summary>
+        /// Removes a country from the block list.
+        /// </summary>
         [HttpDelete("block/{countryCode}")]
         public IActionResult UnblockCountry(string countryCode)
         {
@@ -36,6 +42,9 @@ namespace IpBlockerApi.Controllers
             return Ok(new { Message = $"{countryCode} has been unblocked." });
         }
 
+        /// <summary>
+        /// Temporarily blocks a country for a specified duration.
+        /// </summary>
         [HttpPost("temporal-block")]
         public IActionResult TemporalBlock([FromBody] TemporalBlockRequest request)
         {
@@ -48,6 +57,9 @@ namespace IpBlockerApi.Controllers
             return Ok(new { Message = $"{request.CountryCode} blocked for {request.DurationMinutes} minutes." });
         }
 
+        /// <summary>
+        /// Retrieves a paginated and searchable list of blocked countries.
+        /// </summary>
         [HttpGet("blocked")]
         public IActionResult GetBlockedCountries([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string search = null)
         {
@@ -56,6 +68,9 @@ namespace IpBlockerApi.Controllers
         }
     }
 
+    /// <summary>
+    /// Data Transfer Object (DTO) for temporal block requests.
+    /// </summary>
     public class TemporalBlockRequest
     {
         public string CountryCode { get; set; }

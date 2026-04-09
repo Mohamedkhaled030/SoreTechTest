@@ -3,8 +3,9 @@ using SoretechTest.Services.Abstruct;
 
 namespace IpBlockerApi.Services
 {
-
-
+    /// <summary>
+    /// Integrates with geolocation APIs to resolve IP addresses into country codes.
+    /// </summary>
     public class IpLookupService : IIpLookupService
     {
         private readonly HttpClient _httpClient;
@@ -16,15 +17,17 @@ namespace IpBlockerApi.Services
             _configuration = configuration;
         }
 
+        /// <summary>
+        /// Fetches the ISO country code for a given IP address.
+        /// </summary>
         public async Task<string> GetCountryCodeAsync(string ipAddress)
         {
             try
             {
+                // Required to prevent 403 Forbidden from public APIs
                 _httpClient.DefaultRequestHeaders.Add("User-Agent", "IpBlockerApi/1.0 (DotNet Core)");
 
                 var response = await _httpClient.GetAsync($"https://ipapi.co/{ipAddress}/json/");
-
-                // قراءة الرد من الموقع سواء كان ناجحاً أو فاشلاً
                 var content = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
@@ -46,7 +49,6 @@ namespace IpBlockerApi.Services
             }
             catch (Exception ex)
             {
-                // طباعة أي خطأ برمجي في الكونسول
                 Console.WriteLine($"EXCEPTION: {ex.Message}");
             }
 

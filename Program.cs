@@ -4,21 +4,19 @@ using SoretechTest.Services.IpBlockerApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// تسجيل الخدمات
+// Register application services
 builder.Services.AddSingleton<IBlockService, BlockService>();
-
-// تسجيل خدمة الـ HTTP Client
 builder.Services.AddHttpClient<IIpLookupService, IpLookupService>();
-
-// تسجيل الروبوت الذي يعمل في الخلفية
 builder.Services.AddHostedService<TemporalBlockCleanupService>();
 
 var app = builder.Build();
 
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -26,17 +24,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthorization();
-try
-{
-    app.MapControllers();
-}
-catch (System.Reflection.ReflectionTypeLoadException ex)
-{
-    foreach (var loaderEx in ex.LoaderExceptions)
-    {
-        
-        Console.WriteLine("REAL ERROR: " + loaderEx.Message);
-    }
-    throw;
-}
+app.MapControllers();
+
 app.Run();
